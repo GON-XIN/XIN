@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1431" height="1416" preserveAspectRatio="none" viewBox="-1 -1 477 472">
+  <defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c1d6ff" stop-opacity=".34"/>
+      <stop offset=".46" stop-color="#add3ff" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#97ceff" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="inkedge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d2e4ff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#abcfff" stop-opacity="0"/>
+    </linearGradient>
+    <path id="o" fill-rule="evenodd" d="M0 78Q0 0 55 0T110 78V396Q110 470 55 470T0 396ZM46 76V398Q46 412 55 412T64 398V76Q64 62 55 62T46 76"/>
+    <g id="port" fill-rule="evenodd">
+      <path d="M0 5H63Q109 5 109 75V210Q109 282 65 282H46V465H0ZM46 63V226H53Q63 226 63 211V79Q63 63 53 63Z"/>
+      <use href="#o" x="125"/>
+      <path d="M250 5H312Q360 5 360 74V181Q360 224 336 233Q360 244 360 285V442L363 465H315L313 436V284Q313 265 302 265H296V465H250ZM296 63V204H302Q313 204 313 187V79Q313 63 303 63Z"/>
+      <path d="M371 5H475V65H446V465H400V65H371Z"/>
+    </g>
+  </defs>
+  <use href="#port" fill="url(#ink)" stroke="url(#inkedge)" stroke-width=".85" stroke-linejoin="round"/>
+</svg>

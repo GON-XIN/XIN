@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1416" preserveAspectRatio="none" viewBox="-1 -1 500 472">
+  <defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c1d6ff" stop-opacity=".34"/>
+      <stop offset=".46" stop-color="#add3ff" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#97ceff" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="inkedge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d2e4ff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#abcfff" stop-opacity="0"/>
+    </linearGradient>
+    <path id="o" fill-rule="evenodd" d="M0 78Q0 0 55 0T110 78V396Q110 470 55 470T0 396ZM46 76V398Q46 412 55 412T64 398V76Q64 62 55 62T46 76"/>
+    <g id="folio">
+      <path d="M0 5H94V64H46V201H86V261H46V465H0Z"/>
+      <use href="#o" x="102"/>
+      <path d="M227 5H273V405H312V465H227ZM326 5H372V465H326Z"/>
+      <use href="#o" x="388"/>
+    </g>
+  </defs>
+  <use href="#folio" fill="url(#ink)" stroke="url(#inkedge)" stroke-width=".85" stroke-linejoin="round"/>
+</svg>

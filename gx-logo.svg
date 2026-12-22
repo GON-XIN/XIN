@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 52" fill="#fff">
+  <title>GX</title>
+  <g transform="translate(8 4) skewX(-15)">
+    <path d="M47 1H22C9 1 3 9 3 22S10 42 22 42H44V18H24L22 26H31V32H24C18 32 16 29 16 22S19 11 25 11H44Z"/>
+    <path d="M45 1H61L70 13 80 1H96L78 21 94 42H77L68 29 57 42H41L60 21Z"/>
+    <circle cx="100" cy="36" r="6"/>
+  </g>
+</svg>
