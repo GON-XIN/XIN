@@ -20,12 +20,15 @@ $('.ticket-email').href = 'mailto:' + data.email;
 $('.resume').href = data.resume;
 $('.resume').download = data.resume.split('/').pop();
 $('meta[name=description]').content = data.name + '的作品集。' + data.bio;
-if (data.logo) $('.logo img').src = data.logo;
+if (data.logo) {
+  if (!$('.logo img').src.startsWith('data:')) $('.logo img').src = data.logo;
+}
 else $('.logo img').replaceWith(make('span','custom-mark',data.initials));
 for (const [sel,src] of [['.photo-model',data.badgePhoto],['.pixel',data.pixelPhoto],['.pop',data.popPhoto]]) {
   if(src) $(sel).style.background = 'url("'+src+'") center / cover no-repeat';
 }
 $$('.signature').forEach(el => {
+  if(el.querySelector('img'))return;
   if (data.signature) {
     const img = make('img'); img.alt = ''; img.src = data.signature; el.append(img);
   } else el.textContent = data.english;
@@ -49,6 +52,7 @@ const loaded = el => el.complete && el.naturalWidth > 0;
 let stage, pending=0, current, oldProgress, refreshBadge=()=>{};
 // 场景和电脑使用相同的绕拍角度、俯仰和相机距离。每张纹理 2 列 7 行。
 const hillSheets = $$('#landscapes img'), flightPreview = $('#flight-preview');
+const sweep = $('#meadow-motion');
 const tileWidth=1344, tileHeight=284, perSheet=14;
 let valley, composite, closeComposite, face, reflection;
 let storedQ=-1, faceSource;
@@ -57,13 +61,44 @@ let storedQ=-1, faceSource;
 const previewY=8*178;
 const fullScene=()=>loaded(orbit) && loaded(front) && hillSheets.every(loaded);
 
+// 首屏本身包含原尺寸花坡和电脑。开始移动时才取动态贴图。
+function requestLayer(img,priority='low'){
+  if(!img?.dataset?.src)return;
+  img.fetchPriority=priority;
+  img.src=img.dataset.src;
+  delete img.dataset.src;
+}
+function startLayers(){
+  requestLayer(orbit,'high');
+  requestLayer(sweep,'high');
+  requestLayer(front);
+  requestLayer(detail);
+}
+// 连续快速滑动时跳过已离开的机位，不让八张大图同时占满连接。
+let hillTimer, requestedSheet=-1;
+function refineHill(index){
+  if(index===requestedSheet)return;
+  requestedSheet=index;
+  clearTimeout(hillTimer);
+  hillTimer=setTimeout(()=>{
+    requestLayer(hillSheets[index],'auto');
+    if(index+1<hillSheets.length && !navigator.connection?.saveData)requestLayer(hillSheets[index+1]);
+  },110);
+}
 function drawValley(q){
   const last=perSheet*hillSheets.length-1, frame=q*last;
+  const sheet=Math.floor(frame/perSheet);
+  if(q>0 && hillSheets[sheet]?.dataset?.src)refineHill(sheet);
   const hd=loaded(hillSheets[Math.floor(frame/perSheet)]) &&
     loaded(hillSheets[Math.floor(Math.ceil(frame)/perSheet)]);
-  const count=hd?last:27;
-  const n=q*count, k=Math.floor(n), blend=n-k;
   const c=valley, w=tileWidth, h=tileHeight;
+  // 只用等宽的花坡原帧。弱网下先让首帧跟随机位，避免放大 336px 预览。
+  if(!hd && !loaded(sweep) && loaded(terrain)){
+    ctx.drawImage(terrain,-12,.634,24,24*h/w);
+    return;
+  }
+  const count=hd?last:loaded(sweep)?14:27;
+  const n=q*count, k=Math.floor(n), blend=n-k;
   // 相邻帧先补偿焦距，再合成。即使反向滚动，接触阴影也始终贴着机脚。
   const zoom=u=>1+1.73*u*u;
   const scale=zoom(q);
@@ -73,6 +108,9 @@ function drawValley(q){
     if(hd){
       const img=hillSheets[Math.floor(index/perSheet)], i=index%perSheet;
       c.drawImage(img,i%2*w,Math.floor(i/2)*h,w,h,w*(1-ratio)*.5,0,w*ratio,h*ratio);
+    }else if(loaded(sweep)){
+      const i=index%3, j=Math.floor(index/3);
+      c.drawImage(sweep,i*w,j*h,w,h,w*(1-ratio)*.5,0,w*ratio,h*ratio);
     }else{
       // 顶端留一行透明像素，避免放大时采样到上一格的草地。
       c.drawImage(flightPreview,index%4*336,previewY+Math.floor(index/4)*71+1,336,70,
@@ -211,6 +249,7 @@ function paintZoom(p,camera){
   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   ctx.translate(cx,cy);
   ctx.scale(sx,sy);
+  if(p>0)startLayers();
   if(cy+.634*sy<h) drawValley(orbitTime);
   const near=interval(p,.463,.512);
   if(near<1)ctx.drawImage(pose(turn),-2.36,-1.140305,4.72,3.281875);
@@ -261,7 +300,13 @@ function startFlight(){
   if(stage.ready){requestDraw();return}
   if(!waitForScene)waitForScene=setTimeout(releasePending,1800);
 }
-flightPreview.addEventListener('error',releasePending);
+function recoverCamera(){
+  startLayers();
+  hillSheets.forEach(img=>requestLayer(img));
+  releasePending();
+}
+flightPreview.addEventListener('error',recoverCamera);
+if(flightPreview.complete && !loaded(flightPreview))recoverCamera();
 function requestDraw(){
   if (!pending) pending=requestAnimationFrame(draw);
 }
@@ -332,8 +377,8 @@ function draw(now){
     if(about.inert!==(p<startAbout)) about.inert=p<startAbout;
     hero.classList.toggle('opaque',useCamera&&p<.566);
     document.body.classList.toggle('room-lit',complete);
-    // 花坡尚在加载时，静止首页保留清晰的原始封面。
-    const poster=p===0 && loaded(terrain) && !loaded(hillSheets[0]);
+    // 静止状态使用与画布相同机位的原帧图层，标题、签名仍独立排版。
+    const poster=p===0 && loaded(terrain);
     hero.classList.toggle('painted',ready&&!poster);
     hero.classList.toggle('in-transit',moving);
     hero.style.opacity=simple?1-interval(p,.16,.83):'';
@@ -404,7 +449,7 @@ document.fonts.ready.then(invalidate);
 const sizes=new ResizeObserver(invalidate);
 sizes.observe(about);sizes.observe(hero);
 for(const img of [...$$('.world img'),flightPreview,front]) img.addEventListener('load',invalidate);
-for(const img of [orbit,detail,...hillSheets]) img.addEventListener('load',()=>{
+for(const img of [orbit,detail,sweep,...hillSheets]) img.addEventListener('load',()=>{
   if(!stage?.ready){if(fullScene())invalidate();return}
   storedQ=oldProgress=-1;
   requestDraw();
@@ -500,6 +545,11 @@ card.addEventListener('click',()=>{pinnedPhoto=!pinnedPhoto;photoState(pinnedPho
 // 列表和详情共用一个项目索引。预览在左侧文字与箭头之间跟随指针。
 const list = $('.work-list'), preview = $('.preview'), film = $('.film'), highlight = $('.highlight');
 const dialog = $('#case'), works = data.projects, two = n => String(n+1).padStart(2,'0');
+function loadCovers(){
+  for(const img of [...list.querySelectorAll('img[data-src]'),...film.querySelectorAll('img[data-src]')]){
+    requestLayer(img,'auto');
+  }
+}
 const rows = works.map((work,i)=>{
   const row = make('button','row');
   row.type='button';
@@ -509,7 +559,8 @@ const rows = works.map((work,i)=>{
   info.append(make('span','title',work.title),make('span','category',subtitle));
   const cover=make('span','work-thumb');
   const thumbnail=make('img');
-  thumbnail.src=work.preview||work.image;
+  thumbnail.decoding='async';
+  thumbnail.dataset.src=work.thumbnail||work.preview||work.image;
   thumbnail.alt='';
   cover.append(thumbnail);
   cover.classList.toggle('sheet',!!work.gallery);
@@ -524,6 +575,13 @@ const rows = works.map((work,i)=>{
   list.append(row);
   return row;
 });
+if('IntersectionObserver' in window){
+  const coversObserver=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){loadCovers();coversObserver.disconnect()}
+  },{rootMargin:'65% 0px'});
+  coversObserver.observe(list);
+  $('.header nav a[href="#portfolio"]').addEventListener('click',loadCovers,{once:true});
+}else loadCovers();
 let selected = 0, goalX,goalY,posX,posY,frame=0;
 function glide(){
   const speed = motion.matches ? 1 : .19;
@@ -593,6 +651,17 @@ function displayPicture(image,alt){
     updateMediaRatio();
   }
 }
+function showCover(work,full,alt){
+  if(!work.thumbnail || loaded(full)){
+    displayPicture(full,alt);
+    return;
+  }
+  const small=picture(work.thumbnail,'high');
+  displayPicture(small,alt);
+  full.addEventListener('load',()=>{
+    if(art===small && works[openIndex]===work && dialog.open)displayPicture(full,alt);
+  },{once:true});
+}
 const galleryCaches=new WeakMap();
 function cacheFor(work){
   if(!galleryCaches.has(work)){
@@ -633,7 +702,24 @@ function loadPoster(work,n,priority='low'){
 }
 works.forEach((work,i)=>{
   if(!work.gallery)return;
-  const warm=()=>loadPoster(work,0);
+  let fetching=false;
+  const warm=()=>{
+    if(!fetching && !work.gallery.previews){
+      fetching=true;
+      const script=document.createElement('script');
+      script.src='narrative-previews.js';
+      script.fetchPriority='low';
+      script.onload=()=>{
+        work.gallery.previews=window.narrativePreviews;
+        const cache=galleryCaches.get(work);
+        if(cache && cache.quick.length===1)
+          cache.quick.push(...work.gallery.previews.map(src=>picture(src)));
+      };
+      script.onerror=()=>{fetching=false};
+      document.head.append(script);
+    }
+    loadPoster(work,0);
+  };
   rows[i].addEventListener('pointerenter',warm,{once:true});
   rows[i].addEventListener('focus',warm,{once:true});
   if('IntersectionObserver' in window){
@@ -807,6 +893,8 @@ function showDrama(at,play=art instanceof HTMLVideoElement && !art.paused){
     if(slide.poster)video.poster=slide.poster;
     displayPicture(video,caption);
     activePlayer=window.createDramaPlayer(video,caseStage,slide,play);
+  }else if(!dramaPage){
+    showCover(work,picture(work.image,'high'),caption);
   }else if(art.getAttribute('src')!==slide.image){
     displayPicture(picture(slide.image,'high'),caption);
   }
@@ -893,7 +981,8 @@ function showBook(at){
   bookBar.hidden=!sheet;
   mediaMark.dataset.fit=sheet?.fit||'';
   dramaNext.setAttribute('aria-label',bookPage===total?'下一件作品':'下一页');
-  displayPicture(bookImage(sheet?.image||work.image,'high'),label);
+  if(sheet)displayPicture(bookImage(sheet.image,'high'),label);
+  else showCover(work,bookImage(work.image,'high'),label);
   if(sheet){
     $('#book-info strong').textContent=sheet.title;
     $('#book-info span').textContent=sheet.kind;

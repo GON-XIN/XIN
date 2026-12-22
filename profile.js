@@ -18,7 +18,7 @@ window.portfolio = {
   ],
   projects: [
     {name:'Narrative', title:'影叙・项目', category:'Project',
-     image:'cases-narrative.webp', preview:'cases-narrative-preview.webp', alt:'影叙・项目，18 张海报合集',
+     image:'cases-narrative.webp', thumbnail:'thumb-narrative.webp', preview:'cases-narrative-preview.webp', alt:'影叙・项目，18 张海报合集',
      intro:'一组由 18 张海报组成的叙事视觉作品，涵盖奇幻、爱情、悬疑与动画题材。',
      // 单张原图按合集位置填写，先从左到右，再从上到下。
      gallery:{columns:6, rows:3, previews:window.narrativePreviews, files:[
@@ -38,7 +38,7 @@ window.portfolio = {
      ]}},
     {name:'Overseas', title:'海外・精品短剧', category:'Curated Short Drama',
      label:'AI SHORT DRAMA', heading:'AI Drama　海外·精品短剧',
-     image:'cases-overseas.png', alt:'海外·精品短剧，蓝裙女孩走向云海与棋盘尽头的城市',
+     image:'cases-overseas.png', thumbnail:'thumb-overseas.webp', alt:'海外·精品短剧，蓝裙女孩走向云海与棋盘尽头的城市',
      media:[
        ['01','My Husband Isn’t Human','EP01','01:46'],
        ['02','The Mafia King Who Married Me','EP12','02:38'],
@@ -56,7 +56,7 @@ window.portfolio = {
      role:'AI短剧制作、影视美术、分镜设计', tools:'AIGC · Visual Storytelling'},
     {name:'Ukiyo', title:'浮绘・动画剧集', category:'Animated Series',
      label:'AI ANIMATION SERIES', heading:'AI Animation　浮绘・动画剧集',
-     image:'cases-ukiyo.png', alt:'浮绘・动画剧集，动画师们在工作室的多台屏幕前绘制角色与分镜',
+     image:'cases-ukiyo.png', thumbnail:'thumb-ukiyo.webp', alt:'浮绘・动画剧集，动画师们在工作室的多台屏幕前绘制角色与分镜',
      mediaType:'动画', mediaUnit:'集',
      media:[
        ['01','极道','EP01','01:32'],
@@ -75,7 +75,7 @@ window.portfolio = {
      role:'AI漫剧制作、动画美术、分镜设计', tools:'AIGC · Animation & Storytelling'},
     {name:'Huaxu', title:'华叙・精品剧', category:'Premium Drama Series',
      label:'SHORT DRAMA DESIGN', heading:'华叙・精品剧', subtitle:'Huaxu / Premium Drama Series',
-     image:'cases-huaxu.png', alt:'华叙・精品剧，霓虹夜色中手托金色星环的外卖员和银发女神',
+     image:'cases-huaxu.png', thumbnail:'thumb-huaxu.webp', alt:'华叙・精品剧，霓虹夜色中手托金色星环的外卖员和银发女神',
      feature:{title:'漫剧热榜', image:'cases-huaxu-chart.png', alt:'漫剧热榜，《我在都市送外卖，客户都是神魔》登顶腾讯火龙漫剧 APP 热播榜'},
      mediaUnit:'集',
      media:['01:33','01:40','01:53','01:54','01:31','01:24','01:57','01:43'].map((duration,i)=>{
@@ -87,7 +87,7 @@ window.portfolio = {
      detail:'被生活逼入绝境意外绑定三界系统的底层外卖员，从此穿梭于神魔之间。为孙悟空送蟠桃，为阎王爷送魂魄，在一次次生死配送中获得超凡力量，开启逆天改命的传奇人生。',
      role:'男频爽剧、都市奇幻', tools:'超凡系统· 三界配送 · 逆袭成长'},
     {name:'Art', title:'美术・设定集', category:'Artbook', heading:'美术・设定集', label:'Art / Artbook',
-     image:'cases-artbook.webp', alt:'美术设定集（部分），米白纸面上的建筑手稿和蓝色线条',
+     image:'cases-artbook.webp', thumbnail:'thumb-artbook.webp', alt:'美术设定集（部分），米白纸面上的建筑手稿和蓝色线条',
      // 每组先放 00 海报，再按原文件编号翻阅设定图。相同的海报与 01 共用资源。
      book:[
        ['01','冷血','narrative-04.webp',''],
