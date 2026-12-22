@@ -52,7 +52,10 @@ const loaded = el => el.complete && el.naturalWidth > 0;
 let stage, pending=0, current, oldProgress, refreshBadge=()=>{};
 // 场景和电脑使用相同的绕拍角度、俯仰和相机距离。每张纹理 2 列 7 行。
 const hillSheets = $$('#landscapes img'), flightPreview = $('#flight-preview');
-const sweep = $('#meadow-motion');
+// 花坡帧表只给画布取样，不能出现在透明的电脑屏幕下方。
+const sweep = make('img');
+sweep.decoding='async';
+sweep.dataset.src='meadow-motion.webp';
 const tileWidth=1344, tileHeight=284, perSheet=14;
 let valley, composite, closeComposite, face, reflection;
 let storedQ=-1, faceSource;
